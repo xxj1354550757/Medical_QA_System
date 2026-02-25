@@ -1,0 +1,240 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医疗问答系统</title>
+    <!-- 引入Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 引入Bootstrap图标 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    <!-- 自定义CSS -->
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f6fa;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+        .navbar {
+            background-color: #fff;
+            box-shadow: 0 0.125rem 0.3125rem rgba(0, 0, 0, 0.1);
+            padding: 0.5rem 1rem;
+        }
+        .navbar-brand img {
+            height: 1.875rem; /* 30px */
+            margin-right: 0.625rem; /* 10px */
+        }
+        .navbar-brand {
+            color: #2c3e50 !important;
+            font-weight: bold;
+        }
+        .nav-link {
+            color: #7b8a9b !important;
+            padding: 0.5rem 1rem;
+        }
+        .active.nav-link {
+            color: #2c3e50 !important;
+        }
+        .sidebar {
+            background-color: rgba(40,130,160,0.9);
+            color: #ffffff;
+            padding: 2.5rem;
+            text-align: center;
+            font-size: 1.2rem;
+            min-height: 70vh;
+        }
+        .sidebar a {
+            color: #ffffff;
+            display: block;
+            padding: 1.625rem 0;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background-color: rgba(60,180,190,0.45);
+        }
+        .main-content {
+            padding-top: 1.875rem;
+            padding-bottom: 0.625rem;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 0.125rem 0.3125rem rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 25rem;
+            margin: 0 auto 1.25rem;
+        }
+        .card:hover {
+            transform: translateY(-0.625rem);
+            box-shadow: 0 0.625rem 1.25rem rgba(0, 0, 0, 0.1);
+        }
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 0.625rem;
+        }
+        .card-text {
+            color: #7b8a9b;
+        }
+        .btn-primary {
+            background-color: rgba(40,130,160,0.9);
+            border-color: rgba(40,130,160,1);
+            color: #fff;
+            transition: all 0.3s ease;
+            opacity: 0.8;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+        }
+        .btn-primary:hover {
+            background-color: #3c4e60;
+            border-color: #3c4e60;
+        }
+
+        @media (max-width: 48em) { /* 768px */
+            .sidebar {
+                padding: 1.25rem;
+                text-align: left;
+            }
+
+            .sidebar a {
+                padding: 0.9375rem 0;
+            }
+
+            .main-content {
+                padding-top: 1.25rem;
+                padding-bottom: 1.25rem;
+            }
+
+            .card {
+                margin-bottom: 1.25rem;
+            }
+
+            .card-body {
+                padding: 1.25rem;
+            }
+
+            .card .btn-primary {
+                padding: 0.625rem 1.25rem;
+            }
+        }
+
+        .card-body {
+            background-color: rgba(60,180,190,0.01);
+            padding: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid">
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <img src="{% static 'img/logo.png' %}" alt="Logo">
+                医疗问答系统
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">{{ user_name }}</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">编辑资料</a></li>
+                            <li><a class="dropdown-item" href="{% url 'logout' %}">退出登录</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-3 col-sm-12">
+            <div class="sidebar">
+                <a href="{% url 'index' %}" class="active"><i class="bi bi-house-fill"></i> 首页</a>
+                <a href="{% url 'setting' %}" ><i class="bi bi-gear-fill"></i> 系统设置</a>
+                <a href="{% url 'doctor' %}"><i class="bi bi-person-circle"></i> 智能医生</a>
+                <a href="{% url 'department' %}"><i class="bi bi-signpost-split"></i> 科室导诊</a>
+                <a href="{% url 'assistant' %}"><i class="bi bi-file-text-fill"></i> 报告解读</a>
+                <a href="{% url 'medicine' %}"><i class="bi bi-capsule"></i> 药物知识问答</a>
+                <a href="{% url 'sickness' %}"><i class="bi bi-book-half"></i> 常见病知识问答</a>
+            </div>
+        </div>
+        <div class="col-md-9 col-sm-12 main-content" style="background-color: rgba(60,180,190,0.1)">
+            <h1 class="text-center mb-4">GPT应用中心</h1>
+            <p class="text-center mb-4">快速体验医疗大模型原生应用，直观感受医疗场景任务能力</p>
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title d-flex align-items-center"><i class="bi bi-gear-fill me-2"></i> 系统设置</h5>
+                            <p class="card-text">修改用户名、密码等信息。可根据用户需求个性化修改功能。</p>
+                            <br>
+                            <a href="{% url 'setting' %}" class="btn btn-primary w-100 mt-3">进入应用</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title d-flex align-items-center"><i class="bi bi-person-circle me-2"></i> 智能医生</h5>
+                            <p class="card-text">模拟专业医生进行多轮医患问诊交互，给出患者疾病知识和就医建议。</p>
+                            <br>
+                            <a href="{% url 'doctor' %}" class="btn btn-primary w-100 mt-3">进入应用</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title d-flex align-items-center"><i class="bi bi-search-heart-fill me-2"></i> 科室导诊</h5>
+                            <p class="card-text">根据患者主诉，了解患者关键病情后精准的推荐就诊科室。</p>
+                            <br>
+                            <a href="{% url 'department' %}" class="btn btn-primary w-100 mt-3">进入应用</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title d-flex align-items-center"><i class="bi bi-file-earmark-text-fill me-2"></i> 结果报告解读小助手</h5>
+                            <p class="card-text">根据体检报告中的多种异常结果，进行健康问题的分析和建议，回答用户个性化报告解读问题。</p>
+                            <a href="{% url 'assistant' %}" class="btn btn-primary w-100 mt-3">进入应用</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title d-flex align-items-center"><i class="bi bi-question-circle-fill me-2"></i> 药物知识问答</h5>
+                            <p class="card-text">学习药品说明书和知识库，回答药品功效作用、用法禁忌、适用人群、注意事项等问题。</p>
+                            <a href="{% url 'medicine' %}" class="btn btn-primary w-100 mt-3">进入应用</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title d-flex align-items-center"><i class="bi bi-chat-dots-fill me-2"></i> 常见病知识问答</h5>
+                            <p class="card-text">以疾病知识库为来源，回答疾病病因、预防、治疗、检查、康复等问题。</p>
+                            <br>
+                            <a href="{% url 'sickness' %}" class="btn btn-primary w-100 mt-3">进入应用</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 引入Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.min.js"></script>
+</body>
+</html>

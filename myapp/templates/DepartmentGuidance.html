@@ -1,0 +1,546 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医疗问答系统</title>
+    <!-- 引入Bootstrap CSS -->
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+    <!-- 引入Bootstrap图标 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    <!-- 自定义CSS -->
+    <style>
+        body, html {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f6fa;
+            color: #333;
+        }
+
+        .navbar {
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand img {
+            height: 30px;
+            margin-right: 10px;
+        }
+
+        .navbar-brand {
+            color: #2c3e50 !important;
+            font-weight: bold;
+        }
+
+        .nav-link {
+            color: #7b8a9b !important;
+        }
+
+        .active.nav-link {
+            color: #2c3e50 !important;
+        }
+
+        .sidebar {
+            background-color: rgba(40,130,160,0.9);
+            color: #ffffff;
+            padding: 40px;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        .sidebar a {
+            color: #ffffff;
+            display: block;
+            padding: 26px 0;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+        }
+
+        .sidebar a:hover, .sidebar a.active {
+            background-color: rgba(60,180,190,0.45);
+        }
+
+        .main-content {
+            padding-top: 50px;
+            padding-bottom: 40px;
+            height: 39rem;
+            width: 58.2rem;
+        }
+
+        #box {                /* 右侧容器 */
+            max-width: 1200px;
+            margin: auto;
+            padding: 40px;
+            background-color: white;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.15);
+            border-radius: 25px; /* 更圆润的圆角 */
+            height: 500px;
+            background: linear-gradient(135deg, #f9f9f9, #eaeaea);  /* 添加背景渐变色 */
+            position: relative;
+            z-index: 1;
+        }
+
+        h2 {
+            color: #333;
+        }
+
+        form {
+            margin-top: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 18px;
+            color: #555;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 15px; /* 更圆润的圆角 */
+            height: 180px;
+            font-size: 16px;
+            color: #555;
+            background-color: #f9f9f9;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        button, #fuzhi, #baocun, #yunxing {
+            padding: 15px 30px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 15px;
+            margin-right: 10px;
+            font-size: 16px;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+            transform: scale(1.05);
+        }
+
+        .clear-button {
+            padding: 15px 30px;
+            background-color: #ff4d4d;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 15px;
+            font-size: 16px;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .clear-button:hover {
+            background-color: #ff1a1a;
+            transform: scale(1.05);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 40px;
+            background-color: #eef;
+            border: 1px solid #ddd;
+            border-radius: 25px; /* 更圆润的圆角 */
+            height: 200px; /* 增加高度 */
+            position: relative;
+            background: linear-gradient(135deg, #eef, #ddf);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .result h2 {
+            margin-bottom: 20px;
+            font-size: 24px;
+            color: #333;
+        }
+
+        .result-text {
+            padding: 20px;
+            line-height: 1.6;
+            height: 90%; /* 填充整个结果区域 */
+            overflow-y: auto; /* 添加垂直滚动条 */
+            font-size: 16px;
+            color: #555;
+            background: linear-gradient(135deg, #f9f9f9, #eaeaea);
+            border-radius: 15px;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .diagnosis-container {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap; /* 允许在小屏幕上换行 */
+        }
+
+        .diagnosis-form {
+            width: 100%; /* 默认宽度为100% */
+            margin-bottom: 20px; /* 在小屏幕上增加底部间距 */
+        }
+
+        @media (min-width: 768px) {
+            .diagnosis-form {
+                width: 48%; /* 中等屏幕及以上宽度为48% */
+            }
+        }
+
+        .result-area {
+            width: 100%; /* 默认宽度为100% */
+            height: 250px;
+            margin-bottom: 20px; /* 在小屏幕上增加底部间距 */
+        }
+
+        @media (min-width: 768px) {
+            .result-area {
+                width: 48%; /* 中等屏幕及以上宽度为48% */
+            }
+        }
+
+        .result-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .result-actions button {
+            margin-left: 10px;
+            font-size: 16px;
+        }
+
+        .prompt-text {
+            cursor: pointer;
+            color: #007bff;
+            margin-right: 10px;
+            background-color: #f9f9f9; /* 浅灰色背景 */
+            padding: 5px 10px; /* 内边距 */
+            border-radius: 15px; /* 圆角边框 */
+            transition: background-color 0.3s ease; /* 平滑过渡效果 */
+            margin-left: auto;
+        }
+
+        .prompt-text:hover {
+            text-decoration: underline;
+            background-color: #e2e2e2; /* 悬停时背景颜色变深 */
+        }
+
+        .form-buttons {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .form-buttons button {
+            margin-left: 10px;
+        }
+
+        /* 新增样式，确保提示性文字和按钮在同一行 */
+        .description-prompt {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .sidebar {
+                padding: 20px; /* 减少内边距 */
+            }
+
+            .main-content {
+                padding-top: 20px; /* 减少顶部内边距 */
+                padding-bottom: 20px; /* 减少底部内边距 */
+            }
+
+            #box {
+                padding: 20px; /* 减少内边距 */
+                height: auto; /* 自动高度 */
+            }
+
+            .diagnosis-form input[type="text"] {
+                height: auto; /* 自动高度 */
+            }
+
+            .result {
+                height: auto; /* 自动高度 */
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid">
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <img src="{% static 'img/logo.png' %}" alt="Logo">
+                医疗问答系统
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">{{ user_name }}</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">编辑资料</a></li>
+                            <li><a class="dropdown-item" href="#">退出登录</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="row">
+        <div class="col-sm-12 col-md-3">
+            <div class="sidebar">
+                <a href="{% url 'index' %}" ><i class="bi bi-house-fill"></i> 首页</a>
+                <a href="{% url 'setting' %}" ><i class="bi bi-gear-fill"></i> 系统设置</a>
+                <a href="{% url 'doctor' %}"><i class="bi bi-person-circle"></i> 智能医生</a>
+                <a href="{% url 'department' %}" class="active"><i class="bi bi-signpost-split"></i> 科室导诊</a>
+                <a href="{% url 'assistant' %}"><i class="bi bi-file-text-fill"></i> 报告解读</a>
+                <a href="{% url 'medicine' %}"><i class="bi bi-capsule"></i> 药物知识问答</a>
+                <a href="{% url 'sickness' %}"><i class="bi bi-book-half"></i> 常见病知识问答</a>
+            </div>
+        </div>
+        <div class="col-sm-12 col-md-9 main-content" style="background-color: rgba(60,180,190,0.1)">
+            <div class="container" id="box">
+                <h1>科室导诊</h1>
+                <div class="diagnosis-container">
+                    <div class="diagnosis-form">
+                        <form id="diagnosisForm" style="margin-top: 1rem">
+                            <label for="description">病情描述:</label>
+                            <input type="text" id="description" placeholder="请输入病情描述...">
+                            <div class="description-prompt" style="margin-top: 0.3rem">
+                                <span class="prompt-text" onclick="fillDescription(this)">男，43岁，尿频，血尿</span>
+                                <span class="prompt-text" onclick="fillDescription(this)">头晕、四肢麻木3天</span>
+                            </div>
+                            <div class="form-buttons" style="margin-top: 1.8rem">
+                                <button type="submit" class="btn btn-primary" id="yunxing" style="margin-right: auto">运行</button>
+                                <button type="button" class="btn btn-secondary clear-button" id="qingkong" onclick="clearDescription()">清空</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="result-area result" id="resultArea">
+                        <h2>结果:</h2>
+                        <div class="result-text" id="resultText">在这里将显示诊断结果。</div>
+                        <div class="result-actions" style="margin-top: 40px">
+                            <button type="button" class="btn btn-primary" id="fuzhi" onclick="copyToClipboard()" style="background-color: #1ab394">复制</button>
+                            <button type="button" class="btn btn-secondary" id="baocun" onclick="saveResult()" style="background-color: #8c8c8c">保存</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+        <!-- 引入Bootstrap JS -->
+        <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.min.js"></script>
+<script>
+    var isDisplayingResult = false; // 结果显示状态标志，默认为 false
+    var isScrolledToBottom = true; // 标记是否已经滚动到底部
+
+    document.getElementById('diagnosisForm').addEventListener('submit', function(event) {
+        event.preventDefault(); // 阻止表单默认提交行为
+
+        var description = document.getElementById('description').value;
+
+        if (isDisplayingResult) {
+            alert('正在生成建议！请稍后再试。'); // 结果显示正在进行中，阻止新的请求
+            return;
+        }
+
+        if (description !== '') {
+            isDisplayingResult = true; // 设置结果显示状态为正在进行
+            disableSubmitButton(); // 禁用按钮
+            displayLoadingMessage();
+
+            // 使用 AJAX 请求后端API
+            fetch('/api/department/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')  // 添加CSRF令牌
+                },
+                body: JSON.stringify({ input: description })
+            })
+                .then(response => response.json())  // 假设后端返回的是JSON格式的数据
+                .then(data => {
+                    if ('response' in data) {
+                        displayStreamedText(data.response, function() {
+                            isDisplayingResult = false; // 结果显示完成，重置结果显示状态
+                            enableSubmitButton(); // 启用提交按钮
+                        });
+                    } else if ('error' in data) {
+                        displayStreamedText(`错误：${data.error}`, function() {
+                            isDisplayingResult = false; // 结果显示完成，重置结果显示状态
+                            enableSubmitButton(); // 启用提交按钮
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    displayStreamedText('服务器错误，请稍后再试。', function() {
+                        isDisplayingResult = false; // 结果显示完成，重置结果显示状态
+                        enableSubmitButton(); // 启用提交按钮
+                    });
+                });
+        } else {
+            alert('请输入病情描述！');
+        }
+    });
+
+    // 显示加载中的消息
+    function displayLoadingMessage() {
+        const resultElement = document.getElementById('resultText');
+        resultElement.innerHTML = '正在生成结果，请稍候...';
+    }
+
+    // 隐藏加载中的消息
+    function hideLoadingMessage() {
+        // 这个函数可以用来清除任何加载指示器，如果有的话
+        // 如果没有特定的清理工作，这个函数可以为空
+    }
+
+    // 获取CSRF令牌
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // 绑定回车按键
+    document.getElementById('description').addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault(); // 阻止浏览器默认行为
+            document.getElementById('diagnosisForm').dispatchEvent(new Event('submit')); // 手动触发submit事件
+        }
+    });
+
+    // 清空按钮功能
+    function clearDescription() {
+        document.getElementById('description').value = '';
+        document.getElementById('resultText').innerHTML = '在这里将显示诊断结果。';
+    }
+
+    // 复制结果到剪贴板
+    function copyToClipboard() {
+        const copyText = document.getElementById('resultText').innerText;
+        navigator.clipboard.writeText(copyText).then(() => {
+            alert('已复制到剪贴板');
+        }).catch(err => {
+            alert('复制失败，请手动选择并复制文本。');
+        });
+    }
+
+    // 保存结果
+    function saveResult() {
+        const description = document.getElementById('description').value;
+        const result = document.getElementById('resultText').innerText;
+
+        if (description === '' || result === '在这里将显示诊断结果。') {
+            alert('请输入病情描述并获取结果后再保存。');
+            return;
+        }
+
+        const content = `病情描述:\n${description}\n\n结果:\n${result}`;
+        const blob = new Blob([content], { type: 'application/msword' });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '诊断结果.doc';
+        a.click();
+
+        URL.revokeObjectURL(url);
+    }
+
+    // 填充描述并运行
+    function fillDescription(element) {
+        var description = element.textContent;
+        document.getElementById('description').value = description;
+        document.getElementById('diagnosisForm').dispatchEvent(new Event('submit'));
+    }
+
+    // 流式显示文本
+    function displayStreamedText(text, callback) {
+        const resultElement = document.getElementById('resultText');
+        resultElement.innerHTML = '';  // 清空现有内容
+        let index = 0;
+
+        function appendNextChar() {
+            if (index < text.length) {
+                const char = text.charAt(index);
+                if (char === '\n') {
+                    resultElement.innerHTML += '<br>';  // 将换行符转换为HTML换行标签
+                } else {
+                    resultElement.innerHTML += char;
+                }
+                index++;
+                if (isScrolledToBottom) {
+                    scrollToBottom();
+                }
+                setTimeout(appendNextChar, 50);  // 每50毫秒显示一个字符
+            } else {
+                if (typeof callback === 'function') {
+                    callback(); // 结果显示完成后调用回调函数
+                }
+            }
+        }
+
+        appendNextChar();
+    }
+
+    // 禁用按钮
+    function disableSubmitButton() {
+        const submitButton = document.querySelector('[type="submit"]');
+        const clearButton = document.getElementById('qingkong');
+        const copyButton = document.getElementById('fuzhi');
+        const saveButton = document.getElementById('baocun');
+        submitButton.disabled = true;
+        clearButton.disabled = true;
+        copyButton.disabled = true;
+        saveButton.disabled = true;
+    }
+
+    // 启用按钮
+    function enableSubmitButton() {
+        const submitButton = document.querySelector('[type="submit"]');
+        const clearButton = document.getElementById('qingkong');
+        const copyButton = document.getElementById('fuzhi');
+        const saveButton = document.getElementById('baocun');
+        submitButton.disabled = false;
+        clearButton.disabled = false;
+        copyButton.disabled = false;
+        saveButton.disabled = false;
+    }
+
+    // 滚动到底部
+    function scrollToBottom() {
+        const resultText = document.getElementById('resultText');
+        resultText.scrollTop = resultText.scrollHeight;
+    }
+
+    // 监听滚动事件
+    document.getElementById('resultText').addEventListener('scroll', () => {
+        const resultText = document.getElementById('resultText');
+        isScrolledToBottom = resultText.scrollTop + resultText.clientHeight >= resultText.scrollHeight - 1;
+    });
+</script>
+</body>
+</html>

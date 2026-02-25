@@ -1,0 +1,714 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医疗问答系统</title>
+    <!-- 引入Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 引入Bootstrap图标 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    <!-- 自定义CSS -->
+    <style>
+        body, html {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f6fa;
+            color: #333;
+        }
+
+        .navbar {
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand img {
+            height: 30px;
+            margin-right: 10px;
+        }
+
+        .navbar-brand {
+            color: #2c3e50 !important;
+            font-weight: bold;
+        }
+
+        .nav-link {
+            color: #7b8a9b !important;
+        }
+
+        .active.nav-link {
+            color: #2c3e50 !important;
+        }
+
+        .sidebar {
+            background-color: rgba(40,130,160,0.9);
+            color: #ffffff;
+            padding: 40px;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        .sidebar a {
+            color: #ffffff;
+            display: block;
+            padding: 26px 0;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+        }
+
+        .sidebar a:hover, .sidebar a.active {
+            background-color: rgba(60,180,190,0.45);
+        }
+
+        .main-content {
+            padding-top: 50px;
+            padding-bottom: 40px;
+            height: 90%;
+            width: 58.2rem;
+        }
+
+        .chat-section {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 20px; /* 更圆润的圆角 */
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 140px); /* 固定对话框高度 */
+            overflow-y: hidden;
+        }
+
+        .chat-messages {
+            height: calc(100% - 80px); /* 固定消息区域高度 */
+            overflow-y: auto;
+        }
+
+        .chat-bubble {
+            position: relative;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            background-color: #e9ecef;
+            max-width: 80%;
+            word-wrap: break-word;
+            display: flex;
+            align-items: center;
+        }
+
+        .chat-bubble::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            left: -10px;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 10px 10px 10px 0;
+            border-color: transparent #e9ecef transparent transparent;
+        }
+
+        .chat-bubble.user {
+            align-self: flex-end;
+            background-color: rgba(60,180,190,0.45);
+            flex-direction: row-reverse;
+        }
+
+        .chat-bubble.user::before {
+            right: -10px;
+            left: auto;
+            border-right-color: transparent;
+            border-left-color: #dcf8c6;
+        }
+
+        .chat-bubble img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .chat-bubble.user img {
+            margin-left: 10px;
+            margin-right: 0;
+        }
+
+        .chat-bubble p {
+            margin: 0;
+            padding: 10px;
+        }
+
+        .chat-bubble time {
+            font-size: 0.8em;
+            color: #777;
+            margin-left: auto;
+        }
+
+        .input-container {
+            display: flex;
+            align-items: center;
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
+            gap: 10px;
+        }
+        .input-with-icon {
+            position: relative;
+            flex: 1; /* 让输入框占据剩余空间 */
+        }
+
+        .input-with-icon input {
+            width: 100%;
+            padding-right: 3rem; /* 为图标留出空间 */
+            box-sizing: border-box;
+        }
+
+        .input-with-icon i {
+            position: absolute;
+            right: 0.5rem; /* 调整图标距离输入框右边的距离 */
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .input-container input[type="text"] {
+            flex-grow: 1;
+            padding: 10px;
+            border: 1px solid #000;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+
+        .input-container button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 2rem;
+            height: 2rem;
+            vertical-align: middle;
+            border: 0.25em solid currentColor;
+            border-right-color: transparent;
+            border-radius: 50%;
+            animation: spinner 1s linear infinite;
+        }
+
+        #send-button:disabled {
+            background-color: #ccc; /* 灰色背景 */
+            color: #666;           /* 较暗的文字颜色 */
+            cursor: not-allowed;   /* 更改鼠标指针为禁止图标 */
+        }
+
+        @keyframes spinner {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .sidebar {
+                padding: 20px; /* 减少内边距 */
+            }
+
+            .main-content {
+                padding-top: 20px; /* 减少顶部内边距 */
+                padding-bottom: 20px; /* 减少底部内边距 */
+            }
+
+            .chat-section {
+                height: calc(100vh - 100px); /* 调整高度以适应小屏幕 */
+            }
+
+            .chat-messages {
+                height: calc(100% - 60px); /* 调整高度以适应小屏幕 */
+            }
+
+            .input-container input[type="text"] {
+                height: auto; /* 自动高度 */
+            }
+
+            .input-container button {
+                padding: 8px 16px; /* 减少按钮大小 */
+            }
+        }
+        .bi-volume-up-fill {
+            transition: transform 0.5s ease, color 0.5s ease;
+            pointer-events: none; /* 默认禁用点击事件 */
+            opacity: 0.5; /* 默认半透明 */
+        }
+
+        .playing {
+            transform: rotate(360deg);
+            color: blue;
+        }
+
+        .enabled {
+            pointer-events: auto; /* 启用点击事件 */
+            opacity: 1; /* 完全不透明 */
+        }
+        .mic-icon.recording {
+            animation: spin 1s linear infinite;
+            color: #ff5722; /* 更改颜色以突出显示 */
+            transform-origin: center;
+            position: absolute;
+        }
+
+        @keyframes spin {
+            0% { transform: translateY(-50%) rotate(0deg); }
+            100% { transform: translateY(-50%) rotate(360deg); }
+        }
+        .scroll-to-bottom-btn {
+            display: none; /* 默认隐藏 */
+            cursor: pointer;
+            margin: 10px auto; /* 水平居中 */
+            width: fit-content; /* 只占用图标本身的宽度 */
+        }
+
+        .scroll-to-bottom-btn.visible {
+            display: block; /* 显示时的样式 */
+        }
+
+        .scroll-to-bottom-btn i {
+            font-size: 1.5rem; /* 调整箭头大小 */
+            color: #2c3e50; /* 图标默认颜色 */
+            transition: color 0.3s ease;
+        }
+
+        .scroll-to-bottom-btn i:hover {
+            color: #007bff; /* 鼠标悬停时的颜色变化 */
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid">
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <img src="{% static 'img/logo.png' %}" alt="Logo">
+                医疗问答系统
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">{{ user_name }}</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'setting' %}">编辑资料</a></li>
+                            <li><a class="dropdown-item" href="{% url 'logout' %}">退出登录</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-3 col-sm-12">
+            <div class="sidebar">
+                <a href="{% url 'index' %}" ><i class="bi bi-house-fill"></i> 首页</a>
+                <a href="{% url 'setting' %}" ><i class="bi bi-gear-fill"></i> 系统设置</a>
+                <a href="{% url 'doctor' %}" class="active"><i class="bi bi-person-circle"></i> 智能医生</a>
+                <a href="{% url 'department' %}"><i class="bi bi-signpost-split"></i> 科室导诊</a>
+                <a href="{% url 'assistant' %}"><i class="bi bi-file-text-fill"></i> 报告解读</a>
+                <a href="{% url 'medicine' %}"><i class="bi bi-capsule"></i> 药物知识问答</a>
+                <a href="{% url 'sickness' %}"><i class="bi bi-book-half"></i> 常见病知识问答</a>
+            </div>
+        </div>
+        <div class="col-md-9 col-sm-12 main-content" style="background-color: rgba(60,180,190,0.1)">
+            <div class="chat-section">
+                <h2>智能医生咨询</h2>
+                <div class="chat-messages" id="chat-messages">
+                    <article class="chat-bubble" id="static-bubble-1">
+                        <img src="{% static 'img/doctor.png' %}" alt="System Avatar">
+                        <p id="system-response-text">您好，我是AI医生。请告诉我您的病情，我们可以一起交流，我将为您提供疾病知识和就医建议。</p>
+                        <time>1分钟前</time>
+                        <i class="bi bi-volume-up-fill" onclick="readMessage('static-bubble-1')" style="font-size: 1.5rem; cursor: pointer;"></i>
+                    </article>
+                </div>
+
+                <div class="input-container">
+                    <div class="input-with-icon">
+                        <input type="text" id="user-input" placeholder="请输入您的问题或症状..." onkeydown="handleKeyPress(event)">
+                        <i class="bi bi-mic mic-icon" id="mic-icon" onclick="startVoiceInput()" style="font-size: 1.5rem; cursor: pointer;"></i>
+                    </div>
+                    <button onclick="sendMessage()" id="send-button">
+                        <i class="bi bi-send"></i> 发送</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 引入Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    var isSendingMessage = false; // 消息发送状态标志，默认为 false
+    var isScrolledToBottom = true; // 标记是否已经滚动到底部
+
+    function sendMessage() {
+        const userInput = document.getElementById('user-input').value.trim();
+        if (userInput === '') return;
+
+        if (isSendingMessage) {
+            alert('正在处理您的消息，请稍后再试。');
+            return;
+        }
+
+        isSendingMessage = true; // 设置消息发送状态为正在进行
+        disableSendButton(); // 禁用发送按钮
+
+        // 显示用户的消息
+        const userBubble = `
+    <article class="chat-bubble user">
+        <img src="{% static 'img/user.jpg' %}" alt="User Avatar">
+        <p>${userInput}</p>
+        <time>${formatTime(new Date())}</time>
+    </article>
+    `;
+        appendToChatMessages(userBubble);
+
+        // 清空输入框
+        document.getElementById('user-input').value = '';
+
+        // 显示新的加载指示器
+        const loadingIndicator = `<div class="chat-bubble"><div class="loading-spinner"></div></div>`;
+        appendToChatMessages(loadingIndicator);
+
+        // 检查是否已经滚动到底部
+        if (isScrolledToBottom) {
+            scrollToBottom();
+        }
+
+        // 发送请求到后端API
+        fetch('/api/diagnosis/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ input: userInput })
+        })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok ' + response.statusText);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if ('response' in data) {
+                    const systemResponse = data.response;
+                    displaySystemResponse(systemResponse, enableSendButton);
+                } else if ('error' in data) {
+                    displaySystemResponse(`错误：${data.error}`, enableSendButton);
+                } else {
+                    displaySystemResponse('未知错误，请稍后再试。', enableSendButton);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                displaySystemResponse('服务器错误，请稍后再试。', enableSendButton);
+            });
+    }
+
+    function enableSendButton() {
+        document.getElementById('send-button').disabled = false;
+        document.getElementById('send-button').innerHTML = '<i class="bi bi-send"></i> 发送';
+        document.getElementById('send-button').onclick = () => sendMessage();
+    }
+
+    function disableSendButton() {
+        document.getElementById('send-button').disabled = true;
+    }
+
+    function handleKeyPress(event) {
+        if (event.key === 'Enter') {
+            sendMessage();
+        }
+    }
+
+    let shouldStopTyping = false; // 控制是否停止文本显示
+
+    function displaySystemResponse(systemResponse, callback) {
+        // 每次开始新的消息显示时，重置停止标志
+        shouldStopTyping = false;
+
+        // 移除加载指示器
+        const loadingIndicator = document.querySelector('.chat-bubble .loading-spinner');
+        if (loadingIndicator) {
+            loadingIndicator.parentElement.remove();
+        }
+
+        const uniqueId = `bubble-${Date.now()}`;
+
+        const systemBubble = `
+<article class="chat-bubble" id="${uniqueId}">
+    <img src="{% static 'img/doctor.png' %}" alt="System Avatar">
+    <p id="system-response-text"></p> <!-- 初始为空 -->
+    <time>${formatTime(new Date())}</time>
+    <i class="bi bi-volume-up-fill" onclick="readMessage('${uniqueId}')" style="font-size: 1.5rem; cursor: pointer;"></i>
+</article>
+`;
+        appendToChatMessages(systemBubble);
+
+        const responseTextElement = document.getElementById('chat-messages').lastElementChild.querySelector('#system-response-text');
+
+        function typeWriter(text, index) {
+            if (!shouldStopTyping && index < text.length) {
+                responseTextElement.textContent += text.charAt(index);
+                if (isScrolledToBottom) {
+                    scrollToBottom();
+                }
+                setTimeout(() => typeWriter(text, index + 1), 50); // 50ms延迟，可以根据需要调整
+            } else {
+                // 文本全部显示完毕后滚动到底部
+                if (isScrolledToBottom) {
+                    scrollToBottom();
+                }
+
+                if (callback) {
+                    callback();
+                }
+
+                isSendingMessage = false;
+
+                const icon = document.getElementById(uniqueId).querySelector('.bi-volume-up-fill');
+                if (icon) {
+                    icon.classList.add('enabled');
+                }
+
+                // 恢复发送按钮
+                document.getElementById('send-button').innerHTML = '<i class="bi bi-send"></i> 发送';
+                document.getElementById('send-button').onclick = () => sendMessage();
+            }
+        }
+
+        // 显示停止按钮（实际上是发送按钮）
+        document.getElementById('send-button').innerHTML = '<i class="bi bi-stop-circle"></i> 停止';
+        document.getElementById('send-button').onclick = () => stopTyping(uniqueId);
+
+        // 开始逐个字符显示
+        typeWriter(systemResponse, 0);
+    }
+
+    // 停止文本显示的函数
+    function stopTyping(uniqueId) {
+        shouldStopTyping = true;
+        document.getElementById('send-button').innerHTML = '<i class="bi bi-send"></i> 发送';
+        document.getElementById('send-button').onclick = () => sendMessage();
+    }
+    function toggleSendMessage() {
+        if (isSendingMessage) {
+            stopTyping(); // 调用停止文本显示的函数
+            document.getElementById('send-button').innerHTML = '<i class="bi bi-send"></i> 发送'; // 改变按钮图标和文本
+        } else {
+            sendMessage(); // 如果没有发送中，就发送消息
+        }
+    }
+
+    function formatTime(date) {
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function scrollToBottom() {
+        const chatMessages = document.getElementById('chat-messages');
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function disableSendButton() {
+        const sendButton = document.getElementById('send-button');
+        sendButton.disabled = false;
+    }
+
+    function enableSendButton() {
+        const sendButton = document.getElementById('send-button');
+        sendButton.disabled = false;
+    }
+
+    // 获取CSRF令牌
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // 将消息追加到聊天记录的末尾
+    function appendToChatMessages(html) {
+        const chatMessages = document.getElementById('chat-messages');
+        const fragment = document.createDocumentFragment();
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = html;
+        while (tempDiv.firstChild) {
+            fragment.appendChild(tempDiv.firstChild);
+        }
+        chatMessages.appendChild(fragment);
+    }
+
+    // 监听滚动事件
+    document.getElementById('chat-messages').addEventListener('scroll', () => {
+        const chatMessages = document.getElementById('chat-messages');
+        isScrolledToBottom = chatMessages.scrollTop + chatMessages.clientHeight >= chatMessages.scrollHeight - 1;
+    });
+    //  语音输入
+    function startVoiceInput() {
+        var micIcon = document.querySelector('.mic-icon');
+        micIcon.classList.add('recording'); // 添加录音状态的类名
+
+        // 获取输入框对象
+        const userInput = document.getElementById('user-input');
+
+        // 显示一个加载提示并禁用输入框
+        userInput.value = "";
+        userInput.placeholder = "正在听取您的声音...";
+        userInput.disabled = true; // 禁用输入框
+
+        $.ajax({
+            url: '/voice-input/',
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            success: function(response) {
+                micIcon.classList.remove('recording'); // 移除录音状态的类名
+                if (response.success) {
+                    // 将语音识别的结果放入输入框中，并重新启用输入框
+                    userInput.value = response.message;
+                    userInput.placeholder = "请输入您的问题或症状...";
+                    userInput.disabled = false; // 重新启用输入框
+                } else {
+                    alert('语音识别失败: ' + response.message);
+                    userInput.placeholder = "请输入您的问题或症状...";
+                    userInput.disabled = false; // 即使失败也要重新启用输入框
+                }
+            },
+            error: function(error) {
+                micIcon.classList.remove('recording'); // 移除录音状态的类名
+                alert('请求失败: ' + error.responseText);
+                userInput.placeholder = "请输入您的问题或症状...";
+                userInput.disabled = false; // 即使失败也要重新启用输入框
+            }
+        });
+    }
+    //  阅读文字
+    let currentAudio = null;
+    let currentIcon = null;
+
+    function readMessage(bubbleId) {
+        const bubble = document.getElementById(bubbleId);
+        if (bubble) {
+            const messageText = bubble.querySelector('#system-response-text').innerText;
+            const icon = bubble.querySelector('.bi-volume-up-fill');
+
+            if (messageText) {
+                // 如果当前有音频正在播放，先停止
+                if (currentAudio && !currentAudio.ended) {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                    currentIcon.classList.remove('playing');  // 停止播放时移除播放中的类
+                }
+
+                // 添加播放中的类
+                icon.classList.add('playing');
+
+                // 更新当前音频和图标引用
+                currentAudio = new Audio();
+                currentIcon = icon;
+
+                fetch('/read_message/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')  // 确保 CSRF 令牌正确传递
+                    },
+                    body: JSON.stringify({ message: messageText })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            currentAudio.src = data.audio_url;
+                            currentAudio.play();
+
+                            // 监听音频播放结束事件
+                            currentAudio.addEventListener('ended', () => {
+                                icon.classList.remove('playing');
+                            });
+                        } else {
+                            console.error('Error reading message:', data.error);
+                            icon.classList.remove('playing');  // 如果播放失败，移除播放中的类
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        icon.classList.remove('playing');  // 如果请求失败，移除播放中的类
+                    });
+            } else {
+                console.error('Element with ID "system-response-text" not found in bubble:', bubbleId);
+                icon.classList.remove('playing');  // 如果找不到消息文本，移除播放中的类
+            }
+        } else {
+            console.error('Chat bubble not found with ID:', bubbleId);
+        }
+    }
+
+    // 页面加载时初始化静态消息的朗读功能
+    window.onload = function() {
+        const staticBubble = document.getElementById('static-bubble-1');
+        if (staticBubble) {
+            const icon = staticBubble.querySelector('.bi-volume-up-fill');
+            if (icon) {
+                icon.classList.add('enabled');  // 启用喇叭图标点击事件
+            }
+        }
+    };
+    // 滑动到底部
+    function scrollToBottom() {
+        const chatMessages = document.getElementById('chat-messages');
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        updateScrollButtonVisibility(); // 更新按钮的可见性
+    }
+
+    // 监听滚动事件，更新图标状态
+    document.getElementById('chat-messages').addEventListener('scroll', function() {
+        updateScrollButtonVisibility();
+    });
+
+    function updateScrollButtonVisibility() {
+        const chatMessages = document.getElementById('chat-messages');
+        const scrollToBottomBtn = document.querySelector('.scroll-to-bottom-btn');
+
+        // 检查是否找到了聊天消息容器和滚动到底部按钮
+        if (!chatMessages || !scrollToBottomBtn) {
+            console.error('聊天消息容器或滚动到底部按钮未找到');
+            return;
+        }
+
+        // 检查聊天框是否已经滚动到底部
+        if (chatMessages.scrollTop + chatMessages.clientHeight >= chatMessages.scrollHeight) {
+            // 滚动到底部时，隐藏图标
+            scrollToBottomBtn.classList.remove('visible');
+        } else {
+            // 没有滚动到底部时，显示图标
+            scrollToBottomBtn.classList.add('visible');
+        }
+    }
+
+    // 初始化按钮的可见性
+    updateScrollButtonVisibility();
+</script>
+</body>
+</html>
